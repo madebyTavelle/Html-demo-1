@@ -76,11 +76,16 @@ input::placeholder{color:#bcaebe;letter-spacing:2px}
 .footer{color:#b9a9c0;font-size:.7rem;margin-top:25px}
 @media(max-width:380px){.card{padding:25px 17px}.photo-frame img{height:300px}.cake-scene{transform:scale(.9);transform-origin:top center;margin:0 auto -25px}.cake-button:active .cake-scene{transform:scale(.86)}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important}}
+.music-toggle{position:fixed;top:16px;right:16px;z-index:120;display:none;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;border:1px solid #ffffff38;background:#100d19b3;color:var(--gold);font-size:1rem;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:.25s}
+.music-toggle.visible{display:flex}
+.music-toggle:active{transform:scale(.92)}
 </style>
 </head>
 <body>
 <div class="stars" id="stars"></div>
 <canvas id="confettiCanvas"></canvas>
+<audio id="bgMusic" src="romantic.mp3" loop preload="auto"></audio>
+<button class="music-toggle" id="musicToggle" onclick="toggleMusic()" aria-label="Toggle music">♪</button>
 
 <section class="screen active" id="password">
   <div class="content card">
@@ -213,10 +218,30 @@ for(let i=0;i<45;i++){
 }
 
 // Password
+let musicPlaying=false;
+function startMusic(){
+  const audio=$("bgMusic"),btn=$("musicToggle");
+  btn.classList.add("visible");
+  const playPromise=audio.play();
+  if(playPromise&&typeof playPromise.then==="function"){
+    playPromise.then(()=>{musicPlaying=true;btn.textContent="🔊";}).catch(()=>{musicPlaying=false;btn.textContent="🔇";});
+  }else{
+    musicPlaying=true;btn.textContent="🔊";
+  }
+}
+function toggleMusic(){
+  const audio=$("bgMusic"),btn=$("musicToggle");
+  if(audio.paused){
+    audio.play().then(()=>{musicPlaying=true;btn.textContent="🔊";}).catch(()=>{musicPlaying=false;btn.textContent="🔇";});
+  }else{
+    audio.pause();musicPlaying=false;btn.textContent="🔇";
+  }
+}
 function unlock(){
   const input=$("passwordInput");
   if(input.value.trim()===PASSWORD){
     $("error").textContent="";
+    startMusic();
     showScreen("welcome");
   }else{
     $("error").textContent="Oops! That's not the right password. Try again ♡";
